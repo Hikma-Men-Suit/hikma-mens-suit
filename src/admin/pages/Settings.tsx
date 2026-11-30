@@ -738,8 +738,8 @@ function ShopTab({ data }: { data: SettingsResponse }) {
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-seam/80 bg-wool px-4 py-3">
           <div>
-            <p className="text-sm">Exchange delivery fee</p>
-            <p className="text-xs text-steel">Charged on size/preference exchanges (defects are free by default; overridable per order)</p>
+            <p className="text-sm">Exchange re-delivery fee</p>
+            <p className="text-xs text-steel">When the customer changes their mind (size, scent…). Shop’s faults are free; shop pickup is free; you can change it on each exchange.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {(['free', 'fixed', 'percent'] as const).map((t) => (
@@ -756,7 +756,7 @@ function ShopTab({ data }: { data: SettingsResponse }) {
                 type="number"
                 min={0}
                 defaultValue={data.settings.exchangeFeeValue}
-                onBlur={(e) => patch.mutate({ exchangeFeeValue: Math.max(0, Number(e.target.value) || 0) } as Partial<AllSettings>)}
+                onBlur={(e) => patch.mutate({ exchangeFeeValue: Math.min(data.settings.exchangeFeeType === 'percent' ? 100 : 100_000, Math.max(0, Number(e.target.value) || 0)) } as Partial<AllSettings>)}
                 className="h-8 w-24 rounded-lg border border-seam bg-ink/40 px-2.5 font-mono text-sm focus:border-camel focus:outline-none"
               />
             )}
@@ -764,8 +764,8 @@ function ShopTab({ data }: { data: SettingsResponse }) {
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-seam/80 bg-wool px-4 py-3">
           <div>
-            <p className="text-sm">Trusted driver damage rate</p>
-            <p className="text-xs text-steel">Shown to trusted drivers when a returned item is damaged</p>
+            <p className="text-sm">Damage charge rate</p>
+            <p className="text-xs text-steel">Suggested when a returned item is damaged (% of what was paid for it). Trusted drivers can collect it in cash — set per driver on their profile.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {(['fixed', 'percent'] as const).map((t) => (
@@ -781,7 +781,7 @@ function ShopTab({ data }: { data: SettingsResponse }) {
               type="number"
               min={0}
               defaultValue={data.settings.damageFeeValue}
-              onBlur={(e) => patch.mutate({ damageFeeValue: Math.max(0, Number(e.target.value) || 0) } as Partial<AllSettings>)}
+              onBlur={(e) => patch.mutate({ damageFeeValue: Math.min(data.settings.damageFeeType === 'percent' ? 100 : 100_000, Math.max(0, Number(e.target.value) || 0)) } as Partial<AllSettings>)}
               className="h-8 w-24 rounded-lg border border-seam bg-ink/40 px-2.5 font-mono text-sm focus:border-camel focus:outline-none"
             />
           </div>

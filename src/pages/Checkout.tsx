@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode, useRef } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { BadgeCheck, Check, Copy, ImagePlus, Loader2, LocateFixed, MapPin, Phone } from 'lucide-react';
@@ -102,6 +102,8 @@ export default function Checkout() {
   const [city, setCity] = useState('');
   const [area, setArea] = useState('');
   const [landmark, setLandmark] = useState('');
+  // Where the landmark came from: typed now (kept), or saved from a past order / filled from location (replaceable)
+  const landmarkTyped = useRef(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [placeLabel, setPlaceLabel] = useState<string | null>(null);
   const [fix, setFix] = useState<{ accuracy: number | null; source: 'gps' | 'telegram' } | null>(null);
@@ -203,7 +205,7 @@ export default function Checkout() {
       if (place) {
         setPlaceLabel(place.label);
         if (place.area) setArea(place.area);
-        if (place.landmark) setLandmark(place.landmark);
+        if (place.landmark && !landmarkTyped.current) setLandmark(place.landmark);
       }
     } catch {
       /* coordinates are still saved with the order */
@@ -388,7 +390,7 @@ export default function Checkout() {
               <Input name="city" label={t('checkout.city')} value={city} onChange={(e) => setCity(e.target.value)} error={errors.city && ' '} />
             )}
             <Input name="area" label={t('checkout.area')} value={area} onChange={(e) => setArea(e.target.value)} error={errors.area && ' '} placeholder="Bole, Kolfe, Piassa…" />
-            <Input name="landmark" label={t('checkout.landmark')} value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder={t('checkout.landmarkHint')} />
+            <Input name="landmark" label={t('checkout.landmark')} value={landmark} onChange={(e) => { landmarkTyped.current = e.target.value.trim().length > 0; setLandmark(e.target.value); }} placeholder={t('checkout.landmarkHint')} />
           </div>
         )}
       </Section>

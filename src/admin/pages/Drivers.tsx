@@ -230,15 +230,6 @@ export function DriversSection({ botUsername }: { botUsername: string }) {
                       Reconnect
                     </button>
                   )}
-                  {isOwner && (
-                    <button
-                      onClick={() => patch.mutate({ id: d.id, body: { canPriceDamage: !d.canPriceDamage } })}
-                      className={cn('rounded-full px-3 py-1.5 hover:bg-ink/40', d.canPriceDamage ? 'text-camel' : 'hover:text-chalk')}
-                      title="Allow this driver to set damage fees at the door using your shop rate"
-                    >
-                      {d.canPriceDamage ? 'Damage fee ✓' : 'Damage fee off'}
-                    </button>
-                  )}
                   <button onClick={() => patch.mutate({ id: d.id, body: { isActive: !d.isActive } })} className="rounded-full px-3 py-1.5 hover:bg-ink/40 hover:text-chalk">
                     {d.isActive ? 'Pause' : 'Activate'}
                   </button>

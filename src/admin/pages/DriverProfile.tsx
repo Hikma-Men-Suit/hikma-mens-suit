@@ -1,6 +1,6 @@
 /** One delivery person: what they're doing now, how they perform, their ID, and every delivery they made. */
 import { Link, useParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Banknote, Check, Clock, MapPin, Package, Phone, ShieldCheck, Star, Timer, TrendingUp } from 'lucide-react';
 import { ErrorState, PageLoader } from '../../components/ui';
 import { birr, cn, formatDate, formatDateTime } from '../../lib/format';
@@ -10,7 +10,7 @@ import { FaydaIdentity } from './FaydaIdentity';
 import { DriverAvatar, useIdentitySummary } from './Drivers';
 
 interface Profile {
-  driver: { id: string; name: string; phone: string; isActive: boolean; linked: boolean; isOnline: boolean; since: string; locationAt: string | null; mapUrl: string | null };
+  driver: { id: string; name: string; phone: string; isActive: boolean; linked: boolean; isOnline: boolean; canPriceDamage: boolean; since: string; locationAt: string | null; mapUrl: string | null };
   stats: {
     deliveredAll: number;
     deliveredWeek: number;
@@ -244,6 +244,8 @@ export default function DriverProfile() {
         )}
       </Panel>
 
+      {isOwner && <TrustSwitch driverId={d.id} on={d.canPriceDamage} />}
+
       {isOwner && <FaydaIdentity subject={{ type: 'driver', id: d.id, name: d.name }} />}
 
       {/* Every delivery */}
@@ -289,5 +291,35 @@ export default function DriverProfile() {
         )}
       </Panel>
     </div>
+  );
+}
+
+/** Owner: may this driver collect damage charges in cash at the door (exchanges)? Otherwise the customer pays digitally. */
+function TrustSwitch({ driverId, on }: { driverId: string; on: boolean }) {
+  const qc = useQueryClient();
+  const m = useMutation({
+    mutationFn: (v: boolean) => adminApi(`/drivers/${driverId}`, { method: 'PATCH', body: { canPriceDamage: v } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin', 'driver', driverId] }),
+  });
+  return (
+    <Panel className="flex items-center gap-4">
+      <span className={cn('grid size-10 shrink-0 place-items-center rounded-full', on ? 'bg-camel/15 text-camel' : 'bg-wool-2 text-steel')}>
+        <Banknote className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm">Trusted with damage charges</p>
+        <p className="text-xs text-steel">{on ? 'Can set a charge from your rate and collect it in cash at the door.' : 'Can suggest a charge; the customer pays it digitally.'}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={m.isPending}
+        onClick={() => m.mutate(!on)}
+        className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-camel' : 'bg-seam')}
+      >
+        <span className={cn('absolute top-1 size-5 rounded-full bg-chalk transition-all', on ? 'left-6' : 'left-1')} />
+      </button>
+    </Panel>
   );
 }
