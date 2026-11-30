@@ -76,6 +76,29 @@
     min-height: 100dvh;
     overscroll-behavior-y: none;
   }
+  /* Telegram Mini App: the page itself never scrolls (iOS rubber-band and the keyboard
+     used to drag the fixed tab bar up the screen). #root is the only scroller, and the
+     top is pushed below Telegram's own Back / ⌄ / ⋮ controls in fullscreen. */
+  html.tg,
+  html.tg body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  html.tg #root {
+    position: absolute;
+    top: var(--safe-top, 0px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
   /* Amharic reads better slightly larger */
   :lang(am) body {
     font-size: 1.03em;
@@ -132,7 +155,7 @@
     display: none;
   }
   .pb-safe {
-    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+    padding-bottom: max(env(safe-area-inset-bottom), var(--safe-bottom, 0px));
   }
 }
 

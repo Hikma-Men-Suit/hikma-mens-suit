@@ -46,6 +46,11 @@ interface TgWebApp {
     openSettings(): void;
   };
   showConfirm(message: string, cb: (ok: boolean) => void): void;
+  /** Bot API 8.0+: space taken by the phone notch and by Telegram's own controls (fullscreen). */
+  isFullscreen?: boolean;
+  safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  onEvent?(event: string, cb: () => void): void;
   MainButton: TgButton;
   SecondaryButton?: TgButton;
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
@@ -100,6 +105,20 @@ export function initTelegram() {
     /* older clients */
   }
   document.documentElement.classList.add('tg');
+  syncSafeArea();
+  for (const e of ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged']) {
+    tg.onEvent?.(e, syncSafeArea);
+  }
+}
+
+/** Keep the shop below Telegram's Back / ⌄ / ⋮ controls when the Mini App runs fullscreen. */
+function syncSafeArea() {
+  if (!tg) return;
+  const top = (tg.safeAreaInset?.top ?? 0) + (tg.contentSafeAreaInset?.top ?? 0);
+  const bottom = tg.safeAreaInset?.bottom ?? 0;
+  const root = document.documentElement.style;
+  root.setProperty('--safe-top', `${top}px`);
+  root.setProperty('--safe-bottom', `${bottom}px`);
 }
 
 export const startParam = tg?.initDataUnsafe.start_param;

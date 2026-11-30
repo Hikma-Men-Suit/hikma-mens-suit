@@ -205,6 +205,7 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.getElementById('root')?.scrollTo(0, 0); // the scroller inside Telegram
   }, [pathname]);
   return null;
 }
