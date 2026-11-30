@@ -240,7 +240,8 @@ function Shell() {
         adminApi<{ requests: { lastFrom: string }[] }>('/support', { query: { status: 'open' } }),
         adminApi<{ open: number }>('/exchanges', { query: { status: 'requested' } }),
       ]);
-      return help.requests.filter((r) => r.lastFrom === 'customer').length + ex.open;
+      // Always a real number: NaN here never equals itself, and the shell re-rendered forever (whole admin crashed)
+      return help.requests.filter((r) => r.lastFrom === 'customer').length + (Number.isFinite(ex.open) ? ex.open : 0);
     },
     refetchInterval: 60_000,
   });
